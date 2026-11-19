@@ -642,13 +642,19 @@ class Row extends Widget {
 /// }
 /// ```
 class TextBox extends Widget {
-  final TextCodepoint text;
+  final TextCodepoint _text;
   final Font font;
   late final double fontSize;
   final double lineSpacing;
   final HayXAxisAlign mainAxisAlign;
   final HayYAxisAlign crossAxisAlign;
   final Color color;
+
+  TextCodepoint get text => _text;
+  set text(String value) {
+    _text.text = value;
+    Mount();
+  }
 
   final List<({int cutIndex, double lineWidth})> _lineInfo = [];
 
@@ -660,7 +666,7 @@ class TextBox extends Widget {
     this.mainAxisAlign = HayXAxisAlign.LEFT,
     this.crossAxisAlign = HayYAxisAlign.TOP,
     Color? color,
-  }) : text = TextCodepoint.fromString(text),
+  }) : _text = TextCodepoint.fromString(text),
        font = font ?? Font.Default(),
        color = color ?? Color.WHITE,
        super(sizing: HaySize.Expand()) {

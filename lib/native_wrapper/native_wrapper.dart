@@ -13,6 +13,7 @@ export 'package:meta/meta.dart';
 /// automatically when the arena is released. Use [NativeWrapper] to attach
 /// ownership metadata to native pointers and avoid accidental double-free.
 class RaylibArena {
+  // TODO: implement weak list references to free on program close
   final List<NativeWrapper> _registry;
 
   RaylibArena([List<NativeWrapper>? instances]) : _registry = instances ?? [];
@@ -88,8 +89,8 @@ class NativeWrapper<T extends NativeType> {
   /// the necessary iterator when the pointer acts as an array
   Iterable<NativeWrapper<T>> get values => [this];
 
+  /* 
   static final List<NativeWrapper> _pointers = [];
-
   /// **WARNING!** this will free all the allocated instances in the code!
   ///
   /// Execute at the end of the program only!
@@ -98,7 +99,7 @@ class NativeWrapper<T extends NativeType> {
       pointer.Free();
     }
   }
-
+ */
   /// Default constructor that allocates a fresh block of native memory on the C heap.
   ///
   /// The total size allocated is calculated as `size * length`.
@@ -110,7 +111,7 @@ class NativeWrapper<T extends NativeType> {
   }) : pointer = malloc.allocate<T>(size * length) {
     if (IsOwner) {
       arena?.register(this);
-      _pointers.add(this);
+      // _pointers.add(this);
     }
   }
 
@@ -125,7 +126,7 @@ class NativeWrapper<T extends NativeType> {
   }) : pointer = .fromAddress(pointer.address) {
     if (IsOwner) {
       arena?.register(this);
-      _pointers.add(this);
+      // _pointers.add(this);
     }
   }
 
@@ -142,7 +143,7 @@ class NativeWrapper<T extends NativeType> {
     if (!IsOwner) return;
 
     _disposed = true;
-    _pointers.remove(this);
+    // _pointers.remove(this);
     malloc.free(this.pointer);
   }
 }

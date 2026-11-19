@@ -48,7 +48,7 @@ abstract class Window {
 
   /// Close window and unload OpenGL context
   static void Close() {
-    NativeWrapper.flushPointers();
+    // NativeWrapper.flushPointers();
     _closeWindow();
   }
 

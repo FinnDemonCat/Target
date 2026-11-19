@@ -169,7 +169,7 @@ class TextCodepoint implements Disposeable {
       _buffer.setAll(0, value.runes);
     }
 
-    _length = value.length;
+    _length = value.runes.length;
     _isDirty = true;
   }
 

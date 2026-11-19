@@ -880,6 +880,12 @@ class Vector3 extends NativeWrapper<_Vector3> implements Finalizable {
     return result;
   }
 
+  /// Calculate vector square length
+  static double DotProduct(Vector3 v1, Vector3 v2) =>
+      (v1.x * v2.x + v1.y * v2.y + v1.z * v2.z);
+
+  Vector3 Copy([RaylibArena? arena]) => Vector3(x, y, z, arena);
+
   // ===================================== Operators ======================================
 
   Vector3 operator [](int index) {
@@ -948,18 +954,12 @@ extension Vector3Math on Vector3 {
   }
 
   /// Multiply vector by scalar
-  void Scale(double scale) {
-    this.x *= scale;
-    this.y *= scale;
-    this.z *= scale;
-  }
+  Vector3 Scale(double scale, [RaylibArena? arena]) =>
+      Vector3(this.x * scale, this.y * scale, this.z * scale, arena);
 
   /// Multiply `this` by `v2` (In-place)
-  void Multiply(Vector3 v2) {
-    this.x *= v2.x;
-    this.y *= v2.y;
-    this.z *= v2.z;
-  }
+  Vector3 Multiply(Vector3 v2, [RaylibArena? arena]) =>
+      Vector3(this.x * v2.x, this.y * v2.y, this.z * v2.z, arena);
 
   /// Returns the product of x, y, and z of `this` vector and `other` vector (New instance)
   Vector3 operator *(Vector3 other) =>
@@ -968,9 +968,6 @@ extension Vector3Math on Vector3 {
   /// Calculate vector length
   double Length() =>
       math.sqrt(this.x * this.x + this.y * this.y + this.z * this.z);
-
-  /// Calculate vector square length
-  double DotProduct(Vector3 v) => (this.x * v.x + this.y * v.y + this.z * v.z);
 
   /// Calculate two vectors dot product
   double LengthSqr() => (this.x * this.x + this.y * this.y + this.z * this.z);

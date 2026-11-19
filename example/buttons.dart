@@ -240,7 +240,7 @@ class Slider extends IInteractible {
         );
         Texture2D.DrawPro(sliderTexture!, sliderRect, sliderRect);
       } else {
-        sliderRect.Set(x: x + (width * value) - 5, y: y);
+        sliderRect.Set(x: x + ((width - sliderRect.width) * value), y: y);
         Shapes.DrawRectanglePro(
           sliderRect,
           Vector2.Zero(),
