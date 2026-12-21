@@ -1,0 +1,119 @@
+// dart format off
+part of '../rlclasses.dart';
+
+class Font extends NativeWrapper<rlstructs.Font> implements Finalizable {
+	rlstructs.Font get ref => pointer.ref;
+	set ref(rlstructs.Font value) => pointer.ref = value;
+
+	int get baseSize => ref.baseSize;
+	int get glyphCount => ref.glyphCount;
+	int get glyphPadding => ref.glyphPadding;
+	Texture get texture => Texture._Recieve(ref.texture, IsOwner: false);
+
+	set baseSize(int value) => ref.baseSize = value;
+	set glyphCount(int value) => ref.glyphCount = value;
+	set glyphPadding(int value) => ref.glyphPadding = value;
+	set texture(Texture value) => ref.texture = value.ref;
+
+	// ignore: unused_element_parameter, unused_element
+	Font._Encapsulate(super.pointer,{ super.IsOwner, super.length }): super.fromAddress() {
+		if (IsOwner)
+			_finalizer.attach(this, pointer, detach: this);
+	}
+
+	// ignore: unused_element_parameter, unused_element
+	Font._Recieve(rlstructs.Font result): super(sizeOf<rlstructs.Font>()) {
+		ref = result;
+		_finalizer.attach(this, pointer, detach: this);
+	}
+
+	/// Load font from file into GPU memory (VRAM)
+	factory Font.LoadFont(String fileName) {
+    return using(((arena) {
+      rlstructs.Font result = rlstructs.loadFont(fileName.toNativeUtf8(allocator: arena));
+    
+      Font font = Font._Recieve(result);
+      return font;
+    }));
+	}
+
+	// ===================================== Named Constructors ======================================
+
+	/// Get the default Font
+	factory Font.GetDefault() {
+		rlstructs.Font result = rlstructs.getFontDefault();
+	
+		Font font = Font._Recieve(result);
+		return font;
+	}
+
+	/// Load font from file with defined codepoints and generation size, use NULL for codepoints and 0 for codepointCount to load the default character set, font size is provided in pixels height
+	factory Font.LoadEx(String fileName, int fontSize, List<int> codepoints) {
+    return using((arena) {
+      final codepointsPtr = arena.allocate<Int32>(sizeOf<Int32>() * codepoints.length);
+      codepointsPtr.asTypedList(codepoints.length).setAll(0, codepoints);
+
+      rlstructs.Font result = rlstructs.loadFontEx(fileName.toNativeUtf8(allocator: arena), fontSize, codepointsPtr, codepoints.length);
+    
+      Font font = Font._Recieve(result);
+      return font;
+    });
+	}
+
+	/// Load font from Image (XNA style)
+	factory Font.LoadFromImage(Image image, rlstructs.Color key, int firstChar) {
+		rlstructs.Font result = rlstructs.loadFontFromImage(image.ref, key, firstChar);
+	
+		Font font = Font._Recieve(result);
+		return font;
+	}
+
+	/// Load font from memory buffer, fileType refers to extension: i.e. '.ttf'
+	factory Font.LoadFromMemory(String fileType, Uint8List fileData, int fontSize, List<int> codepoints) {
+    return using((arena) {
+      final fileDataPtr = arena.allocate<Uint8>(sizeOf<Uint8>() * fileData.length);
+      fileDataPtr.asTypedList(fileData.length).setAll(0, fileData);
+
+      final codepointsPtr = arena.allocate<Int32>(sizeOf<Int32>() * codepoints.length);
+      codepointsPtr.asTypedList(codepoints.length).setAll(0, codepoints);
+
+      rlstructs.Font result = rlstructs.loadFontFromMemory(fileType.toNativeUtf8(allocator: arena), fileDataPtr, fileData.length, fontSize, codepointsPtr, codepoints.length);
+    
+      Font font = Font._Recieve(result);
+      return font;
+    });
+	}
+
+	// =========================================== Methods ===========================================
+
+	/// Check if font is valid (font data loaded, WARNING: GPU texture not checked)
+	bool IsFontValid() => rlstructs.isFontValid(ref);
+
+	/// Generate image font atlas using chars info
+	Image GenImageFontAtlas(GlyphInfo glyphs, List<rlstructs.Rectangle> glyphRecs, int fontSize, int padding, int packMethod) {
+    return using((arena) {
+      final glyphRecsPtr = arena.allocate<rlstructs.Rectangle>(sizeOf<rlstructs.Rectangle>() * glyphRecs.length);
+      for (int x = 0; x < glyphRecs.length; x++)
+        glyphRecsPtr[x] = glyphRecs[x];
+
+      return Image._Recieve(rlstructs.genImageFontAtlas(glyphs.pointer, glyphRecsPtr, glyphRecs.length, fontSize, padding, packMethod), IsOwner: false);
+    });
+  }
+
+	/// Export font as code file, returns true on success
+	bool ExportFontAsCode(Pointer<Utf8> fileName) => rlstructs.exportFontAsCode(ref, fileName);
+
+	// ========================================== Finalizer ==========================================
+
+	static final _finalizer = Finalizer<Pointer<rlstructs.Font>>((pointer) {
+		rlstructs.unloadFont(pointer.ref);
+		malloc.free(pointer);
+	});
+
+	/// Unload font from GPU memory (VRAM)
+	@override
+	void Free() {
+		rlstructs.unloadFont(ref);
+		super.Free();
+	}
+}

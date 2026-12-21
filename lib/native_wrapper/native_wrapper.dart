@@ -13,7 +13,6 @@ export 'package:meta/meta.dart';
 /// automatically when the arena is released. Use [NativeWrapper] to attach
 /// ownership metadata to native pointers and avoid accidental double-free.
 class RaylibArena {
-  // TODO: implement weak list references to free on program close
   final List<NativeWrapper> _registry;
 
   RaylibArena([List<NativeWrapper>? instances]) : _registry = instances ?? [];

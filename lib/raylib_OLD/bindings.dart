@@ -103,49 +103,34 @@ final class AutomationEventList extends Struct
 enum WinFlags {
   /// Set to try enabling V-Sync on GPU
   VSYNC_HINT(0x00000040),
-
   /// Set to run program in fullscreen
   FULLSCREEN_MODE(0x00000002),
-
   /// Set to allow resizable window
   RESIZABLE(0x00000004),
-
   /// Set to disable window decoration (frame and buttons)
   UNDECORATED(0x00000008),
-
   /// Set to allow transparent framebuffer
   TRANSPARENT(0x00000010),
-
   /// Set to try enabling MSAA 4X
   MSAA_4X_HINT(0x00000020),
-
   /// Set to hide window
   HIDDEN(0x00000080),
-
   /// Set to allow windows running while minimized
   ALWAYS_RUN(0x00000100),
-
   /// Set to minimize window (iconify)
   MINIMIZED(0x00000200),
-
   /// Set to maximize window (expanded to monitor)
   MAXIMIZED(0x00000400),
-
   /// Set to window non focused
   UNFOCUSED(0x00000800),
-
   /// Set to window always on top
   TOPMOST(0x00001000),
-
   /// Set to support HighDPI
   HIGHDPI(0x00002000),
-
   /// Set to support mouse passthrough only supported when FLAG_WINDOW_UNDECORATED
   MOUSE_PASSTHROUGH(0x00004000),
-
   /// Set to run program in borderless windowed mode
   BORDERLESS_WINDOWED_MODE(0x00008000),
-
   /// Set to try enabling interlaced video format (for V3D)
   INTERLACED_HINT(0x00010000);
 

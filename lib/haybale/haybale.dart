@@ -1,9 +1,9 @@
-import '../raylib/raylib.dart';
+import '../raylib_OLD/raylib.dart';
 import '../native_wrapper/native_wrapper.dart';
 import 'package:meta/meta.dart';
 import 'dart:math' as math;
 
-export '../raylib/raylib.dart';
+export '../raylib_OLD/raylib.dart';
 export 'package:meta/meta.dart';
 
 // Implement Context data class
