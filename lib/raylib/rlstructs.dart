@@ -47,3 +47,5 @@ part 'rlstructs/raudioprocessor.dart';
 part 'rlstructs/audiostream.dart';
 part 'rlstructs/sound.dart';
 part 'rlstructs/music.dart';
+
+const EPSILON = 1e-6;

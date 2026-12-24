@@ -16,25 +16,59 @@ final class Vector2 extends Struct {
 
   factory Vector2.One() => Vector2(1.0, 1.0);
 
+  // ========================================== Operators ==========================================
+
+  /// Add two vectors
+  Vector2 operator +(Vector2 other) => Vector2(x + other.x, y + other.y);
+
+  /// Subtract two vectors
+  Vector2 operator -(Vector2 other) => Vector2(x - other.x, y - other.y);
+
+  /// Negate provided vector (invert direction)
+  Vector2 operator -() => Vector2(-x, -y);
+
+  /// Multiply vector by vector
+  Vector2 operator *(double scale) => Vector2(x * scale, y * scale);
+
+  /// Divide vector by vector
+  Vector2 operator /(double scale) => Vector2(x / scale, y / scale);
+
+  @override
+  int get hashCode => Object.hash(x, y);
+
+  /// Check whether two given vectors are equal within a margin
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! Vector2) return false;
+    return (x - other.x).abs() <=
+            EPSILON * math.max(1.0, math.max(x.abs(), other.x.abs())) &&
+        (y - other.y).abs() <=
+            EPSILON * math.max(1.0, math.max(y.abs(), other.y.abs()));
+  }
+
   // =========================================== Methods ===========================================
 
-  // Add vector and float value — [Vector2AddValue]
-  void AddValue(double add) {
-    x += add;
-    y += add;
-  }
+  /// Add vector and float value
+  static Vector2 AddValue(Vector2 v, double add)
+    => Vector2 (
+      v.x + add,
+      v.y + add,
+    );
 
-  /// Subtract vector by float value — [Vector2SubtractValue]
-  void SubtractValue(double sub) {
-    x -= sub;
-    y -= sub;
-  }
+  /// Subtract vector by float value
+  static Vector2 SubtractValue(Vector2 v, double sub)
+    => Vector2 (
+      v.x - sub,
+      v.y - sub,
+    );
 
-  /// Scale vector (multiply by value) — [Vector2Scale]
-  void Scale(double scale) {
-    x *= scale;
-    y *= scale;
-  }
+  /// Multiply vector by scalar
+  static Vector2 Scale(Vector2 v, double scale)
+    => Vector2 (
+      v.x * scale,
+      v.y * scale,
+    );
 
   /// Calculate vector length — [Vector2Length]
   double Length() => math.sqrt(x * x + y * y);
@@ -197,5 +231,5 @@ final class Vector2 extends Struct {
 
   /// Debug/utility
   @override
-  String toString() => 'Vector2($x, $y)';
+  String toString() => '${x.toStringAsFixed(3)}, ${y.toStringAsFixed(3)}';
 }
