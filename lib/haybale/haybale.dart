@@ -1,9 +1,9 @@
-import '../raylib_OLD/raylib.dart';
+import '../raylib/raylib.dart';
 import '../native_wrapper/native_wrapper.dart';
 import 'package:meta/meta.dart';
 import 'dart:math' as math;
 
-export '../raylib_OLD/raylib.dart';
+export '../raylib/raylib.dart';
 export 'package:meta/meta.dart';
 
 // Implement Context data class
@@ -185,33 +185,33 @@ extension type const NPatchConfig._(
 ///   }
 /// }
 /// ```
-class Widget extends Rectangle {
+class Widget {
   final HaySize sizing;
+  final Rectangle rect;
 
-  Widget({required this.sizing}) : super(0.0, 0.0, sizing.width, sizing.height);
+  double get x => rect.x;
+  double get y => rect.y;
+  double get width => rect.width;
+  double get height => rect.height;
+
+  Widget({required this.sizing}) : rect = Rectangle(0.0, 0.0, 0.0, 0.0);
 
   void Mount() {}
   void Draw() {}
 
   void SetSizing([double width = 0.0, double height = 0.0]) {
     if (sizing.width == -1)
-      this.width = width;
+      width = width;
     else
-      this.width = sizing.width;
+      width = sizing.width;
 
     if (sizing.height == -1)
-      this.height = height;
+      height = height;
     else
-      this.height = sizing.height;
+      height = sizing.height;
   }
 
   Iterable<Widget> get children => const [];
-
-  @mustCallSuper
-  @override
-  void Free() {
-    super.Free();
-  }
 }
 
 class Center extends Widget {

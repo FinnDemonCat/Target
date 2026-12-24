@@ -1,4 +1,6 @@
 // dart format off
+// ignore_for_file: unused_element
+
 part of '../rlstructs.dart';
 
 typedef GetColorC    = Color Function(Uint32);
@@ -78,10 +80,18 @@ final class Color extends Struct {
 	@Uint8() external int b;
 	@Uint8() external int a;
 
-	/// Get Color structure from hexadecimal value
-	factory Color(int hexValue) => getColor(hexValue);
+  factory Color([int r = 0, int g = 0, int b = 0, int a = 255]) {
+    return Struct.create<Color>()
+      ..r = r
+      ..g = g
+      ..b = b
+      ..a = a;
+  }
 
 	// ===================================== Named Constructors ======================================
+
+	/// Get Color structure from hexadecimal value
+	factory Color.FromHex(int hexValue) => getColor(hexValue);
 
 	/// Get color with alpha applied, alpha goes from 0.0f to 1.0f
 	factory Color.Fade(Color color, num alpha) => fade(color, alpha.toDouble());
@@ -113,6 +123,31 @@ final class Color extends Struct {
 	/// Get Color from a source pixel pointer of certain format
 	factory Color.GetPixel(Pointer<Void> srcPtr, int format) => getPixelColor(srcPtr, format);
 
+  factory Color.LIGHTGRAY()  => Color(200, 200, 200);
+  factory Color.GRAY()       => Color(130, 130, 130);
+  factory Color.DARKGRAY()   => Color( 80,  80,  80);
+  factory Color.YELLOW()     => Color( 53, 249,   0);
+  factory Color.GOLD()       => Color(255, 203,   0);
+  factory Color.ORANGE()     => Color(255, 161,   0);
+  factory Color.PINK()       => Color(255, 109, 194);
+  factory Color.RED()        => Color(230,  41,  55);
+  factory Color.MAROON()     => Color(190,  33,  55);
+  factory Color.GREEN()      => Color(  0, 228,  48);
+  factory Color.LIME()       => Color(  0, 158,  47);
+  factory Color.DARKGREEN()  => Color(  0, 117,  44);
+  factory Color.SKYBLUE()    => Color(102, 191, 255);
+  factory Color.BLUE()       => Color(  0, 121, 241);
+  factory Color.DARKBLUE()   => Color(  0,  82, 172);
+  factory Color.VIOLET()     => Color(135,  60, 190);
+  factory Color.DARKPURPLE() => Color(112,  31, 126);
+  factory Color.BEIGE()      => Color(211, 176, 131);
+  factory Color.BROWN()      => Color(127, 106,  79);
+  factory Color.DARKBROWN()  => Color( 76,  63,  47);
+  factory Color.WHITE()      => Color(255, 255, 255);
+  factory Color.BLACK()      => Color(  0,   0,   0);
+  factory Color.BLANK()      => Color(  0,   0,   0,   0); // Transparent
+  factory Color.RAYWHITE()   => Color(245, 245, 245);
+
 	// =========================================== Methods ===========================================
 
 	/// Check if two colors are equal
@@ -133,3 +168,4 @@ final class Color extends Struct {
 	/// Get pixel data size in bytes for certain format
 	int GetPixelDataSize(int width, int height, int format) => getPixelDataSize(width, height, format);
 }
+

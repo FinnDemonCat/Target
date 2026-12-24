@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:target_engine/native_wrapper/native_wrapper.dart';
 import 'package:target_engine/raylib/rlenums.dart';
 

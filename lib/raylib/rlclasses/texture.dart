@@ -72,28 +72,38 @@ class Texture extends NativeWrapper<rlstructs.Texture> implements Finalizable {
 	void GenTextureMipmaps(Texture texture) => rlstructs.genTextureMipmaps(texture.pointer);
 
 	/// Set texture scaling filter mode
-	void SetTextureFilter(rlstructs.Texture2D texture, int filter) => rlstructs.setTextureFilter(texture, filter);
+	void SetTextureFilter(TextureFilter filter) => rlstructs.setTextureFilter(ref, filter.index);
 
 	/// Set texture wrapping mode
-	void SetTextureWrap(rlstructs.Texture2D texture, int wrap) => rlstructs.setTextureWrap(texture, wrap);
+	void SetTextureWrap(TextureWrap wrap) => rlstructs.setTextureWrap(ref, wrap.index);
 
 	/// Draw a Texture2D
-	void DrawTexture(rlstructs.Texture2D texture, int posX, int posY, rlstructs.Color tint) => rlstructs.drawTexture(texture, posX, posY, tint);
+	void DrawTexture(int posX, int posY, [rlstructs.Color? tint]) => rlstructs.drawTexture(ref, posX, posY, tint ?? rlstructs.Color.WHITE());
 
 	/// Draw a Texture2D with position defined as Vector2
-	void DrawTextureV(rlstructs.Texture2D texture, rlstructs.Vector2 position, rlstructs.Color tint) => rlstructs.drawTextureV(texture, position, tint);
+	void DrawTextureV(rlstructs.Vector2 position, [rlstructs.Color? tint]) => rlstructs.drawTextureV(ref, position, tint ?? rlstructs.Color.WHITE());
 
 	/// Draw a Texture2D with rotation and scale
-	void DrawTextureEx(rlstructs.Texture2D texture, rlstructs.Vector2 position, double rotation, double scale, rlstructs.Color tint) => rlstructs.drawTextureEx(texture, position, rotation.toDouble(), scale.toDouble(), tint);
+	void DrawTextureEx(rlstructs.Vector2 position, double rotation, double scale, [rlstructs.Color? tint]) => rlstructs.drawTextureEx(ref, position, rotation.toDouble(), scale.toDouble(), tint ?? rlstructs.Color.WHITE());
 
 	/// Draw a part of a texture defined by a rectangle
-	void DrawTextureRec(rlstructs.Texture2D texture, rlstructs.Rectangle rec, rlstructs.Vector2 position, rlstructs.Color tint) => rlstructs.drawTextureRec(texture, rec, position, tint);
+	void DrawTextureRec(rlstructs.Rectangle rec, rlstructs.Vector2 position, [rlstructs.Color? tint]) => rlstructs.drawTextureRec(ref, rec, position, tint ?? rlstructs.Color.WHITE());
 
 	/// Draw a part of a texture defined by a source rectangle to destination rectangle, with scaling and rotation
-	void DrawTexturePro(rlstructs.Texture2D texture, rlstructs.Rectangle srcrec, rlstructs.Rectangle dstrec, rlstructs.Vector2 origin, double rotation, rlstructs.Color tint) => rlstructs.drawTexturePro(texture, srcrec, dstrec, origin, rotation.toDouble(), tint);
+	void DrawTexturePro(rlstructs.Rectangle srcrec, rlstructs.Rectangle dstrec, rlstructs.Vector2 origin, double rotation, [rlstructs.Color? tint]) => rlstructs.drawTexturePro(ref, srcrec, dstrec, origin, rotation.toDouble(), tint ?? rlstructs.Color.WHITE());
 
 	/// Draw a texture (or part of it) that stretches or shrinks nicely
-	void DrawTextureNPatch(rlstructs.Texture2D texture, rlstructs.NPatchInfo nPatchInfo, rlstructs.Rectangle dstrec, rlstructs.Vector2 origin, double rotation, rlstructs.Color tint) => rlstructs.drawTextureNPatch(texture, nPatchInfo, dstrec, origin, rotation.toDouble(), tint);
+	void DrawTextureNPatch(rlstructs.NPatchInfo nPatchInfo, rlstructs.Rectangle dstrec, rlstructs.Vector2 origin, double rotation, [rlstructs.Color? tint]) => rlstructs.drawTextureNPatch(ref, nPatchInfo, dstrec, origin, rotation.toDouble(), tint ?? rlstructs.Color.WHITE());
+
+  /// Set texture and rectangle to be used on shapes drawing
+	static void SetShapesTexture(Texture texture, rlstructs.Rectangle rec) => rlstructs.setShapesTexture(texture.ref, rec);
+
+	/// Get texture that is used for shapes drawing
+	static Texture GetShapesTexture() => Texture._Recieve(rlstructs.getShapesTexture());
+
+	/// Get texture source rectangle that is used for shapes drawing
+	static rlstructs.Rectangle GetShapesTextureRectangle() => rlstructs.getShapesTextureRectangle();
+
 
 	// ========================================== Finalizer ==========================================
 

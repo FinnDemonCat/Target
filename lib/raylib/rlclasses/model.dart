@@ -79,6 +79,31 @@ class Model extends NativeWrapper<rlstructs.Model> implements Finalizable {
 	/// Compute model bounding box limits (considers all meshes)
 	rlstructs.BoundingBox GetModelBoundingBox() => rlstructs.getModelBoundingBox(ref);
 
+  /// Draw a model (with texture if set)
+	void Draw(rlstructs.Vector3 position, num scale, rlstructs.Color tint) => rlstructs.drawModel(ref, position, scale.toDouble(), tint);
+
+	/// Draw a model with custom transform
+	void DrawEx(rlstructs.Vector3 position, rlstructs.Vector3 rotationAxis, num rotationAngle, rlstructs.Vector3 scale, rlstructs.Color tint) => rlstructs.drawModelEx(ref, position, rotationAxis, rotationAngle.toDouble(), scale, tint);
+
+	/// Draw a model wires (with texture if set)
+	void DrawWires(rlstructs.Vector3 position, num scale, rlstructs.Color tint) => rlstructs.drawModelWires(ref, position, scale.toDouble(), tint);
+
+	/// Draw a model wires with custom transform
+	void DrawWiresEx(rlstructs.Vector3 position, rlstructs.Vector3 rotationAxis, num rotationAngle, rlstructs.Vector3 scale, rlstructs.Color tint) => rlstructs.drawModelWiresEx(ref, position, rotationAxis, rotationAngle.toDouble(), scale, tint);
+
+	/// Draw bounding box (wires)
+	static void DrawBoundingBox(rlstructs.BoundingBox box, rlstructs.Color color) => rlstructs.drawBoundingBox(box, color);
+
+	/// Draw a billboard texture
+	static void DrawBillboard(rlstructs.Camera camera, rlstructs.Texture2D texture, rlstructs.Vector3 position, num scale, rlstructs.Color tint) => rlstructs.drawBillboard(camera, texture, position, scale.toDouble(), tint);
+
+	/// Draw a billboard texture defined by rectangle
+	static void DrawBillboardRec(rlstructs.Camera camera, rlstructs.Texture2D texture, rlstructs.Rectangle rec, rlstructs.Vector3 position, rlstructs.Vector2 size, rlstructs.Color tint) => rlstructs.drawBillboardRec(camera, texture, rec, position, size, tint);
+
+	/// Draw a billboard texture defined by source rectangle with scaling and rotation
+	static void DrawBillboardPro(rlstructs.Camera camera, rlstructs.Texture2D texture, rlstructs.Rectangle rec, rlstructs.Vector3 position, rlstructs.Vector3 up, rlstructs.Vector2 size, rlstructs.Vector2 origin, num rotation, rlstructs.Color tint) => rlstructs.drawBillboardPro(camera, texture, rec, position, up, size, origin, rotation.toDouble(), tint);
+
+
 	// ========================================== Finalizer ==========================================
 
 	static final _finalizer = Finalizer<Pointer<rlstructs.Model>>((pointer) {

@@ -37,3 +37,36 @@ final isModelValid = rlDyLib.lookupFunction<IsModelValidC, IsModelValidDart>('Is
 typedef GetModelBoundingBoxC    = BoundingBox Function(Model);
 typedef GetModelBoundingBoxDart = BoundingBox Function(Model);
 final getModelBoundingBox = rlDyLib.lookupFunction<GetModelBoundingBoxC, GetModelBoundingBoxDart>('GetModelBoundingBox');
+
+typedef DrawModelC    = Void Function(Model, Vector3, Float, Color);
+typedef DrawModelDart = void Function(Model, Vector3, double, Color);
+final drawModel = rlDyLib.lookupFunction<DrawModelC, DrawModelDart>('DrawModel');
+
+typedef DrawModelExC    = Void Function(Model, Vector3, Vector3, Float, Vector3, Color);
+typedef DrawModelExDart = void Function(Model, Vector3, Vector3, double, Vector3, Color);
+final drawModelEx = rlDyLib.lookupFunction<DrawModelExC, DrawModelExDart>('DrawModelEx');
+
+typedef DrawModelWiresC    = Void Function(Model, Vector3, Float, Color);
+typedef DrawModelWiresDart = void Function(Model, Vector3, double, Color);
+final drawModelWires = rlDyLib.lookupFunction<DrawModelWiresC, DrawModelWiresDart>('DrawModelWires');
+
+typedef DrawModelWiresExC    = Void Function(Model, Vector3, Vector3, Float, Vector3, Color);
+typedef DrawModelWiresExDart = void Function(Model, Vector3, Vector3, double, Vector3, Color);
+final drawModelWiresEx = rlDyLib.lookupFunction<DrawModelWiresExC, DrawModelWiresExDart>('DrawModelWiresEx');
+
+typedef DrawBoundingBoxC    = Void Function(BoundingBox, Color);
+typedef DrawBoundingBoxDart = void Function(BoundingBox, Color);
+final drawBoundingBox = rlDyLib.lookupFunction<DrawBoundingBoxC, DrawBoundingBoxDart>('DrawBoundingBox');
+
+typedef DrawBillboardC    = Void Function(Camera, Texture2D, Vector3, Float, Color);
+typedef DrawBillboardDart = void Function(Camera, Texture2D, Vector3, double, Color);
+final drawBillboard = rlDyLib.lookupFunction<DrawBillboardC, DrawBillboardDart>('DrawBillboard');
+
+typedef DrawBillboardRecC    = Void Function(Camera, Texture2D, Rectangle, Vector3, Vector2, Color);
+typedef DrawBillboardRecDart = void Function(Camera, Texture2D, Rectangle, Vector3, Vector2, Color);
+final drawBillboardRec = rlDyLib.lookupFunction<DrawBillboardRecC, DrawBillboardRecDart>('DrawBillboardRec');
+
+typedef DrawBillboardProC    = Void Function(Camera, Texture2D, Rectangle, Vector3, Vector3, Vector2, Vector2, Float, Color);
+typedef DrawBillboardProDart = void Function(Camera, Texture2D, Rectangle, Vector3, Vector3, Vector2, Vector2, double, Color);
+final drawBillboardPro = rlDyLib.lookupFunction<DrawBillboardProC, DrawBillboardProDart>('DrawBillboardPro');
+

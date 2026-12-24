@@ -77,3 +77,14 @@ typedef DrawTextureNPatchC    = Void Function(Texture2D, NPatchInfo, Rectangle, 
 typedef DrawTextureNPatchDart = void Function(Texture2D, NPatchInfo, Rectangle, Vector2, double, Color);
 final drawTextureNPatch = rlDyLib.lookupFunction<DrawTextureNPatchC, DrawTextureNPatchDart>('DrawTextureNPatch');
 
+typedef SetShapesTextureC    = Void Function(Texture2D, Rectangle);
+typedef SetShapesTextureDart = void Function(Texture2D, Rectangle);
+final setShapesTexture = rlDyLib.lookupFunction<SetShapesTextureC, SetShapesTextureDart>('SetShapesTexture');
+
+typedef GetShapesTextureC    = Texture2D Function();
+typedef GetShapesTextureDart = Texture2D Function();
+final getShapesTexture = rlDyLib.lookupFunction<GetShapesTextureC, GetShapesTextureDart>('GetShapesTexture');
+
+typedef GetShapesTextureRectangleC    = Rectangle Function();
+typedef GetShapesTextureRectangleDart = Rectangle Function();
+final getShapesTextureRectangle = rlDyLib.lookupFunction<GetShapesTextureRectangleC, GetShapesTextureRectangleDart>('GetShapesTextureRectangle');

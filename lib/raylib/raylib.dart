@@ -1,3 +1,5 @@
+// ignore_for_file: unused_shown_name
+
 import 'package:target_engine/native_wrapper/native_wrapper.dart';
 // ignore: unused_import
 import 'rlenums.dart';
@@ -26,6 +28,9 @@ import 'rlstructs.dart'
         ModelSkeleton,
         rAudioBuffer,
         rAudioProcessor;
+
+// ignore: unused_import
+import 'rlstructs.dart' as rlstructs;
 
 // ignore: unused_import
 export 'rlenums.dart';
