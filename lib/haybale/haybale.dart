@@ -1,63 +1,18 @@
 import '../raylib/raylib.dart';
 import '../native_wrapper/native_wrapper.dart';
+// ignore: unused_import
 import 'package:meta/meta.dart';
 import 'dart:math' as math;
+
+import '../raylib/rlstructs.dart' show EPSILON;
 
 export '../raylib/raylib.dart';
 export 'package:meta/meta.dart';
 
-// Implement Context data class
-// Turn Router into instantiable class and pass through Context
-// Implement Tween tool for animations
-
-/// ## HayXAxisAlign Enum
-///
-/// Defines horizontal text and widget alignment options.
-///
-/// - **LEFT**: Align to the left edge
-/// - **CENTER**: Center horizontally
-/// - **RIGHT**: Align to the right edge
 enum HayXAxisAlign { LEFT, RIGHT, CENTER }
 
-/// ## HayYAxisAlign Enum
-///
-/// Defines vertical text and widget alignment options.
-/// - **TOP**: Align to the top edge
-/// - **CENTER**: Center vertically
-/// - **BOTTOM**: Align to the bottom edge
 enum HayYAxisAlign { TOP, CENTER, BOTTOM }
 
-/// ## HaySize Parameter
-///
-/// Defines widget sizing with support for fixed and flexible dimensions.
-///
-/// ## Purpose
-///
-/// The `HaySize` parameter class controls how widgets are sized within the layout system:
-/// - Specifies both width and height for a widget
-/// - Supports fixed pixel values or dynamic expansion
-///
-/// ## Features
-///
-/// - **Fixed Sizing**: Define exact pixel dimensions
-/// - **Factory Constructors**: Predefined patterns like `Grow()`, `FullWidth()`, `FullHeight()`
-/// - **Responsive Design**: Widgets automatically adjust size based on parent constraints
-///
-/// ## Usage
-///
-/// ```dart
-/// // Fixed size: 200x100 pixels
-/// HaySize fixed = HaySize(width: 200, heigth: 100);
-///
-/// // Expand to fill all available space
-/// HaySize grow = HaySize.Grow();
-///
-/// // Expand width, fixed height
-/// HaySize fullWidth = HaySize.FullWidth(heigth: 50);
-///
-/// // Fixed width, expand height
-/// HaySize fullHeight = HaySize.FullHeight(width: 150);
-/// ```
 class HaySize {
   final double width, height;
 
@@ -70,29 +25,6 @@ class HaySize {
   const HaySize.FullHeight({required this.width}) : height = ExpandHeight;
 }
 
-/* Legacy TextBox implementation
-class HayPosition
-{
-
-}
-*/
-
-/// # HayPadding Parameter
-///
-/// Defines spacing around widget content in a Container.
-///
-/// ## Usage
-///
-/// ```dart
-/// // Equal padding on all sides: 10 pixels
-/// HayPadding uniform = HayPadding.All(10);
-///
-/// // Symmetric padding: 5px vertical, 10px horizontal
-/// HayPadding symmetric = HayPadding.Symetric(5, 10);
-///
-/// // Custom padding: bottom, top, left, right
-/// HayPadding custom = HayPadding.BTLR(5, 10, 15, 20);
-/// ```
 class HayPadding {
   double bottom, top, left, right;
 
@@ -152,39 +84,6 @@ extension type const NPatchConfig._(
   int get bottom => _value.bottom;
 }
 
-/// # Widget Base Class
-///
-/// The foundational class for all UI widgets in the Haybale layout system.
-///
-/// ## Purpose
-///
-/// The `Widget` class serves as the base class for all UI components in the Haybale framework:
-/// - Extends `Rectangle` to provide positioning and sizing capabilities
-/// - Defines the core lifecycle methods: `Mount()`, `DrawWidget()`, and `Dispose()`
-/// - Establishes a consistent interface that all widget subclasses must implement
-/// - Manages widget sizing through the `HaySize` parameter class
-///
-/// ## Example
-///
-/// ```dart
-/// // Create a custom widget by extending Widget
-/// class MyCustomWidget extends Widget {
-///   MyCustomWidget() : super(sizing: HaySize.Grow());
-///
-///   @override
-///   void Mount() {
-///     // Initialize or recalculate widget layout
-///     super.x = 0;
-///     super.y = 0;
-///   }
-///
-///   @override
-///   void DrawWidget() {
-///     // Render the widget to screen
-///     Draw.Rectangle(this, Color.BLUE);
-///   }
-/// }
-/// ```
 class Widget {
   final HaySize sizing;
   final Rectangle rect;
@@ -194,10 +93,26 @@ class Widget {
   double get width => rect.width;
   double get height => rect.height;
 
-  Widget({required this.sizing}) : rect = Rectangle(0.0, 0.0, 0.0, 0.0);
+  set x(num value) => this.x = value;
+  set y(num value) => this.y = value;
+  set width(num value) => this.width = value;
+  set height(num value) => this.height = value;
+
+  Iterable<Widget> get children => const [];
+
+  Widget({required this.sizing, Rectangle? rect})
+    : rect = rect ?? Rectangle(0.0, 0.0, 0.0, 0.0);
 
   void Mount() {}
   void Draw() {}
+  void Free() {}
+
+  void Set({
+    num? x,
+    num? y,
+    num? width,
+    num? height
+  }) => rect.Set(x: x, y: y, width: width, height: height);
 
   void SetSizing([double width = 0.0, double height = 0.0]) {
     if (sizing.width == -1)
@@ -210,8 +125,6 @@ class Widget {
     else
       height = sizing.height;
   }
-
-  Iterable<Widget> get children => const [];
 }
 
 class Center extends Widget {
@@ -235,33 +148,15 @@ class Center extends Widget {
 
   @override
   void Draw() {
-    // if (widget case IInteractible interactible) interactible.UpdateState();
-
     widget.Draw();
   }
 
   @override
   void Free() {
     widget.Free();
-    super.Free();
   }
 }
 
-/// # Padding Widget
-///
-/// Adds padding around a single child widget and adjusts its layout bounds.
-///
-/// - Applies inset spacing on all sides using `HayPadding`
-/// - Uses `.Expand()` sizing by default so it fills available parent space
-///
-/// ## Example
-///
-/// ```dart
-/// Padding(
-///   padding: HayPadding.All(10),
-///   child: Text("Hello"),
-/// );
-/// ```
 class Padding extends Widget {
   HayPadding padding;
   Widget widget;
@@ -273,17 +168,6 @@ class Padding extends Widget {
 
   @override
   Iterable<Widget> get children => [widget];
-
-  // @override
-  // double get x => super.x + padding.left;
-
-  // @override
-  // double get y => super.y + padding.top;
-
-  // @override
-  // double get width => super.width - (padding.left + padding.right);
-  // @override
-  // double get height => super.height - (padding.top + padding.bottom);
 
   @override
   void Mount() {
@@ -299,62 +183,14 @@ class Padding extends Widget {
   @override
   void Draw() {
     widget.Draw();
-    // IInteractible.UpdateWidgets([widget]);
   }
 
   @override
   void Free() {
     widget.Free();
-    super.Free();
   }
 }
 
-/// # Column Widget
-///
-/// A layout widget that arranges child widgets vertically with customizable alignment and spacing.
-///
-/// ## Features
-///
-/// - **Flexible Alignment**: `mainAxis` controls vertical alignment (TOP, CENTER, BOTTOM)
-/// - **Cross Axis Control**: `crossAxis` controls horizontal alignment (LEFT, CENTER, RIGHT)
-/// - **Spacing**: Configurable gap between child widgets
-/// - **Responsive Sizing**: Expands children to fill available space when configured
-///
-/// ## Example
-///
-/// ```dart
-/// Column myColumn = Column(
-///   sizing: HaySize.FullHeight(width: 200),
-///   spacing: 10,
-///   mainAxis: .CENTER,
-///   crossAxis: .CENTER,
-///   children: [
-///     ChildWidget(),
-///     ChildWidget(),
-///     ChildWidget()
-///   ]
-/// );
-///
-/// void main() {
-///   Window.Init(width: 800, height: 600, title: "Column Example");
-///   Canvas canvas = Canvas(800.0, 600.0);
-///   canvas.AddWidgetToLayer([myColumn], "default", 1);
-///   canvas.Mount();
-///
-///   while(!Window.ShouldClose()) {
-///     Draw.RenderFrame(renderLogic: DrawScreen);
-///   }
-///
-///   canvas.Dispose();
-///   Window.Close();
-/// }
-///
-/// void DrawScreen() {
-///   Draw.ClearBackground(Color.WHITE);
-///   if (Window.IsResized()) canvas.Mount();
-///   canvas.DrawWidget();
-/// }
-/// ```
 class Column extends Widget {
   final HayYAxisAlign MainAxis;
   final HayXAxisAlign CrossAxis;
@@ -382,10 +218,10 @@ class Column extends Widget {
   void Draw() {
     if (backgroundColor != null)
       Shapes.DrawRectangleRounded(
-        this,
+        rect,
         borderRadius,
         4,
-        color: backgroundColor,
+        backgroundColor,
       );
     for (Widget widget in widgets) widget.Draw();
   }
@@ -441,57 +277,9 @@ class Column extends Widget {
   @override
   void Free() {
     for (Widget widget in widgets) widget.Free();
-
-    super.Free();
   }
 }
 
-/// # Row Widget
-///
-/// A layout widget that arranges child widgets horizontally with customizable alignment and spacing.
-///
-/// ## Features
-///
-/// - **Flexible Alignment**: `mainAxis` controls vertical alignment (TOP, CENTER, BOTTOM)
-/// - **Cross Axis Control**: `crossAxis` controls horizontal alignment (LEFT, CENTER, RIGHT)
-/// - **Spacing**: Configurable gap between child widgets
-/// - **Responsive Sizing**: Expands children to fill available space when configured
-///
-/// ## Example
-///
-/// ```dart
-/// Row myRow = Row(
-///   sizing: HaySize.Grow(),
-///   spacing: 15,
-///   mainAxis: .CENTER,
-///   crossAxis: .CENTER,
-///   children: [
-///     ChildWidget(),
-///     ChildWidget(),
-///     ChildWidget()
-///   ]
-/// );
-///
-/// void main() {
-///   Window.Init(width: 800, height: 600, title: "Row Example");
-///   Canvas canvas = Canvas(800.0, 600.0);
-///   canvas.AddWidgetToLayer([myRow], "default", 1);
-///   canvas.Mount();
-///
-///   while(!Window.ShouldClose()) {
-///     Draw.RenderFrame(renderLogic: DrawScreen);
-///   }
-///
-///   canvas.Dispose();
-///   Window.Close();
-/// }
-///
-/// void DrawScreen() {
-///   Draw.ClearBackground(Color.WHITE);
-///   if (Window.IsResized()) canvas.Mount();
-///   canvas.DrawWidget();
-/// }
-/// ```
 class Row extends Widget {
   HayYAxisAlign MainAxis = HayYAxisAlign.TOP;
   HayXAxisAlign CrossAxis = HayXAxisAlign.LEFT;
@@ -571,10 +359,10 @@ class Row extends Widget {
   void Draw() {
     if (backgroundColor != null)
       Shapes.DrawRectangleRounded(
-        this,
+        rect,
         borderRadius,
         4,
-        color: backgroundColor,
+        backgroundColor,
       );
     for (Widget widget in widgets) widget.Draw();
   }
@@ -582,65 +370,9 @@ class Row extends Widget {
   @override
   void Free() {
     for (Widget widget in widgets) widget.Free();
-
-    super.Free();
   }
 }
 
-/// # TextBox Widget
-///
-/// A widget for displaying and rendering multi-line text with custom font, size, and alignment.
-///
-/// ## Purpose
-///
-/// The `TextBox` widget handles text rendering with advanced layout features:
-/// - Displays text with custom fonts and sizes
-/// - Automatically wraps text when it exceeds available width
-/// - Manages line breaking and text metrics
-///
-/// ## Features
-///
-/// - **Font Support**: Uses custom fonts for text rendering
-/// - **Text Wrapping**: Automatically wraps text to fit container width
-/// - **Alignment Options**: Horizontal alignment for wrapped text
-/// - **Color Customization**: Supports custom text colors (defaults to white)
-/// - **Spacing Control**: Configurable character spacing
-///
-/// ## Example
-///
-/// ```dart
-/// Font arialFont = Font("assets/arial.ttf");
-///
-/// TextBox myTextBox = TextBox(
-///   font: arialFont,
-///   text: "Hello, this is some sample text that will wrap!",
-///   textAlign: .CENTER,
-///   fontSize: 24,
-///   spacing: 2,
-///   color: Color.BLACK
-/// );
-///
-/// void main() {
-///   Window.Init(width: 800, height: 600, title: "TextBox Example");
-///   Canvas canvas = Canvas(800.0, 600.0);
-///   canvas.AddWidgetToLayer([myTextBox], "default", 1);
-///   canvas.Mount();
-///
-///   while(!Window.ShouldClose()) {
-///     Draw.RenderFrame(renderLogic: DrawScreen);
-///   }
-///
-///   canvas.Dispose();
-///   arialFont.Dispose();
-///   Window.Close();
-/// }
-///
-/// void DrawScreen() {
-///   Draw.ClearBackground(Color.WHITE);
-///   if (Window.IsResized()) canvas.Mount();
-///   canvas.DrawWidget();
-/// }
-/// ```
 class TextBox extends Widget {
   final TextCodepoint _text;
   final Font font;
@@ -668,20 +400,20 @@ class TextBox extends Widget {
     Color? color,
   }) : _text = TextCodepoint.fromString(text),
        font = font ?? Font.Default(),
-       color = color ?? Color.WHITE,
+       color = color ?? Color.WHITE(),
        super(sizing: HaySize.Expand()) {
     this.fontSize = fontSize ?? this.font.baseSize.toDouble();
   }
 
   @override
   void Mount() {
-    if (text.buffer.isEmpty) return;
+    if (text.isEmpty) return;
 
     _lineInfo.clear();
-    Vector2 textSize = font.MeasureCodepoints(
-      text,
-      fontSize: fontSize,
-      spacing: lineSpacing,
+    Vector2 textSize = font.MeasureTextCodepoints(
+      text.typedList,
+      fontSize,
+      lineSpacing,
     );
 
     double textWidth = textSize.x;
@@ -691,11 +423,9 @@ class TextBox extends Widget {
     int pin = 0;
     int lineBreakPin = 0;
     bool lineIsNotEmpty = false;
-    bool hasLineBreak = text.buffer.any(
+    bool hasLineBreak = text.typedList.any(
       (test) => test == '\n'.codeUnitAt(0) || test == '\r'.codeUnitAt(0),
     );
-
-    textSize.Free();
 
     if (!hasLineBreak && textWidth <= width) {
       _lineInfo.add((cutIndex: text.length, lineWidth: textWidth));
@@ -713,7 +443,7 @@ class TextBox extends Widget {
       }
 
       // Get codepoint in [index] position
-      int codepoint = text.buffer[index];
+      int codepoint = text.pointer[index];
       // Get glyph index of codepoint
       int glyphIndex = font.GetGlyphIndex(codepoint);
       // Get glyph info of codepoints
@@ -721,7 +451,7 @@ class TextBox extends Widget {
       // Calculate advance with given fontSize
       double glyphWidth =
           (glyph.advanceX == 0
-              ? font.GetAtlasRec(codepoint).width
+              ? font.GetGlyphAtlasRec(codepoint).width
               : glyph.advanceX.toDouble()) *
           scale;
       double nextLineWidth =
@@ -772,7 +502,7 @@ class TextBox extends Widget {
   void Draw() {
     if (_lineInfo.isEmpty) return;
     Drawing.WithScissorMode(
-      rect: this,
+      rect: rect,
       renderLogic: () {
         var textPos = Vector2();
         final textHeight =
@@ -814,26 +544,15 @@ class TextBox extends Widget {
             start = _lineInfo[index - 1].cutIndex;
 
             if (start < text.length &&
-                (text.buffer[start] == '\n'.codeUnitAt(0) ||
-                    text.buffer[start] == '\r'.codeUnitAt(0)))
+                (text.pointer[start] == '\n'.codeUnitAt(0) ||
+                    text.pointer[start] == '\r'.codeUnitAt(0)))
               start++;
           }
 
           int length = _lineInfo[index].cutIndex - start;
 
-          TextCodepoint.DrawCodepoints(
-            font,
-            text,
-            length,
-            fontSize: fontSize,
-            spacing: lineSpacing,
-            position: textPos,
-            tint: color,
-            index: start,
-          );
+          font.DrawTextCodepoints(text.pointer, length, textPos, fontSize, lineSpacing);
         }
-
-        textPos.Free();
       },
     );
   }
@@ -848,36 +567,6 @@ class TextBox extends Widget {
 
 enum InteractState { Idle, Selected, Pressed }
 
-/// # Interactible Widget
-///
-/// A utility base class designed to provide standardized interaction logic
-/// for widgets that respond to mouse input.
-///
-/// ## Architectural Responsibility
-///
-/// `Interactible` is a **passive utility**. For it to function, the **Mouse Position must be set manually** before processing interactions.
-///
-/// - **Manual Setup**: The user or parent container must update the static [MousePosition] field
-///   at the beginning of every frame/update cycle.
-/// - **Canvas Automation**: The [Canvas] widget performs this operation by default,
-///   ensuring all its children have access to the correct global mouse coordinates with the layer defined scale.
-/// - **Event Consumption**: It is responsible for breaking interaction loops via [UpdateState]
-///   returning `true`, effectively preventing "click-through" on overlapping elements.
-///
-/// ## Features
-///
-/// - **State Processing**: Encapsulates logic for `Idle`, `Selected`, and `Pressed` states.
-/// - **Global Focus Lock**: Uses [PinnedWidget] to maintain interaction (like dragging)
-///   even if the mouse leaves the widget bounds during a hold.
-/// - **Visual Feedback**: Automatically requests system [cursor] changes upon interaction.
-///
-/// ## Example: Parent Orchestration
-///
-/// ```dart
-/// // Manual orchestration (if not using Canvas)
-/// Interactible.MousePosition = currentMousePos;
-/// Interactible.UpdateWidgets(myWidgetList);
-/// ```
 abstract class IInteractible extends Widget {
   /// Inner member which computer the interaction state of the active widget.
   InteractState state;
@@ -941,7 +630,7 @@ abstract class IInteractible extends Widget {
   /// Used in UpdateState to run the interaction area check.
   ///
   /// Override this parameter to define a custom interaction area.
-  Rectangle get interactArea => this;
+  Rectangle get interactArea => rect;
 
   bool get isIdle => state == .Idle;
   bool get isSelected => state == .Selected;
@@ -1015,42 +704,6 @@ abstract class IInteractible extends Widget {
     return true;
   }
 
-  /*
-  /// ## Centralized logic to update multiple Widgets
-  ///
-  /// Orchestrates interaction for a list of widgets. It gives absolute priority
-  /// to the [PinnedWidget] if it exists. Otherwise, it iterates through
-  /// [IInteractible] widgets and breaks the loop as soon as one triggers the input.
-  static void UpdateWidgets(List<Widget> list) {
-    if (PinnedWidget != null) {
-      PinnedWidget!.UpdateState();
-      return;
-    }
-
-    final widgets = list.whereType<IInteractible>().toList();
-
-    bool skip = false;
-    for (int index = widgets.length - 1; index >= 0; index--) {
-      final widget = widgets[index];
-      if (skip) {
-        widget.state = .Idle;
-        continue;
-      } else if (widget.UpdateState())
-        skip = true;
-    }
-  }
-
-  @override
-  void Free() {
-    if (PinnedWidget != null && this == PinnedWidget) {
-      state = .Idle;
-      Cursor.Set(.DEFAULT);
-    }
-
-    super.Free();
-  }
-  */
-
   /// Recursively updates the interaction state for a widget subtree.
   ///
   /// Traverses children from the top-most rendered layer downward and returns
@@ -1080,33 +733,6 @@ abstract class IInteractible extends Widget {
   }
 }
 
-/// # Canvas Widget
-///
-/// A high-level container designed to isolate UI rendering into a dedicated
-/// [RenderTexture2D], enabling independent scaling and post-processing.
-///
-/// `Canvas` acts as a **Rendering Bridge** and **Input Transformer**. It decouples
-/// the internal widget hierarchy from the main backbuffer.
-///
-/// - **Input Scaling**: Automatically scales and updates the global [IInteractible.MousePosition]
-///   before dispatching it to children. This ensures coordinate precision regardless of
-///   the UI's internal resolution.
-/// - **Interaction Control**: Through [blockInteraction], the widget can be instructed
-///   to skip mouse coordinate updates, which is vital in layered (stacked) environments.
-/// - **Texture Isolation**: Renders all children into an internal GPU buffer,
-///   allowing for independent scaling (e.g., pixel-art upscaling).
-///
-/// ## Example: Manual Interaction Override
-///
-/// ```dart
-/// final myCanvas = Canvas(
-///   scale: 2.0,
-///   child: GameWorld(),
-/// );
-///
-/// // Disable mouse authority for this specific canvas layer
-/// myCanvas.blockInteraction = true;
-/// ```
 class Canvas extends Widget {
   Widget widget;
   final double scale;
@@ -1122,7 +748,7 @@ class Canvas extends Widget {
     required Widget child,
     this.scale = 1.0,
   }) : widget = child,
-       _renderTexture = RenderTexture2D(10, 10);
+       _renderTexture = RenderTexture(10, 10);
 
   @override
   Iterable<Widget> get children => [widget];
@@ -1136,9 +762,9 @@ class Canvas extends Widget {
     if ((_renderTexture.width - width).abs() > EPSILON ||
         (_renderTexture.height - height).abs() > EPSILON) {
       _renderTexture.Free();
-      _renderTexture = RenderTexture2D(
-        (width * scale).toInt(),
-        (height * scale).toInt(),
+      _renderTexture = RenderTexture(
+        (width * scale).round(),
+        (height * scale).round(),
       );
     }
   }
@@ -1146,71 +772,35 @@ class Canvas extends Widget {
   @override
   void Draw() {
     if (!blockInteraction)
-      IInteractible.MousePosition.Set(
-        x: Mouse.GetX() * scale,
-        y: Mouse.GetY() * scale,
-      );
+      IInteractible.MousePosition
+        ..x = Mouse.GetX() * scale
+        ..y = Mouse.GetY() * scale;
 
     Drawing.WithTextureMode(
       renderLogic: () {
-        Drawing.ClearBackground(.BLANK);
+        Drawing.ClearBackground(.BLANK());
         widget.Draw();
       },
       render: _renderTexture,
     );
 
-    _dest.Set(
-      x: x,
-      y: y,
-      width: _renderTexture.width.toDouble(),
-      height: -_renderTexture.height.toDouble(),
-    );
+    _dest
+      ..x = x
+      ..y = y
+      ..width = _renderTexture.width.toDouble()
+      ..height = -_renderTexture.height.toDouble();
 
-    Texture2D.DrawPro(_renderTexture.texture, _dest, this);
+    Texture2D.DrawPro(_renderTexture.texture, _dest, rect);
   }
 
   @override
   void Free() {
     widget.Free();
     _renderTexture.Free();
-    _dest.Free();
     super.Free();
   }
 }
 
-/// # Grid Widget
-///
-/// A layout container that organizes child widgets into an adaptive grid system with vertical scrolling.
-///
-/// ## Purpose
-///
-/// The `Grid` widget is designed to efficiently display large collections of items by:
-/// - Calculating the optimal number of columns based on available [width] and [cellSize].
-/// - Distributing [spacing] evenly between columns to fill the container (when spacing is set to `0.0`).
-/// - Implementing a vertical scroll system with adjustable [sensitivity].
-/// - Optimizing performance by only rendering rows currently visible in the viewport (Row-based Culling).
-///
-/// ## Features
-///
-/// - **Automatic Column Calculation**: Dynamically adapts the column count based on parent constraints and cell size.
-/// - **Integrated Padding**: Supports [HayPadding] to manage internal spacing without affecting external layout.
-/// - **Smart Scrolling**: Automatically manages the vertical [_scroll] state using mouse wheel input.
-/// - **Memory Efficient**: Only processes and draws widgets that are within the active scrollable area.
-///
-/// ## Example
-///
-/// ```dart
-/// Grid inventoryGrid = Grid(
-///   sizing: HaySize.Fixed(400, 600),
-///   cellSize: Vector2(80, 80),
-///   padding: HayPadding.All(10.0),
-///   sensitivity: 20.0,
-///   children: myItemIcons,
-/// );
-///
-/// // During the Mount phase, it determines if it fits 4, 5, or more columns.
-/// inventoryGrid.Mount();
-/// ```
 class Grid extends Widget {
   late int _rows, _cols;
   int get columns => _cols;
@@ -1300,7 +890,7 @@ class Grid extends Widget {
     _scroll = _scroll.clamp(0.0, math.max(0.0, _totalHeight - height));
 
     Drawing.WithScissorMode(
-      rect: this,
+      rect: rect,
       renderLogic: () {
         for (
           int row = (math.max(0.0, _scroll) / _rowStride).round();
@@ -1341,37 +931,6 @@ class Grid extends Widget {
   }
 }
 
-/// # ListView Widget
-///
-/// A linear layout container that arranges child widgets in a single vertical column with scrolling support.
-///
-/// ## Purpose
-///
-/// The `ListView` is the primary tool for creating expanded vertical menus and lists where:
-/// - Widgets are placed sequentially in a vertical stack with optional [spacing].
-/// - Horizontal positioning is governed by the [alignment] property (LEFT, CENTER, RIGHT).
-/// - Large lists are efficiently handled via a clipping-based culling system to maintain performance.
-///
-/// ## Features
-///
-/// - **Flexible Alignment**: Automatically calculates horizontal offsets for each child based on [HayXAxisAlign].
-/// - **Interactive Scrolling**: Features a built-in scroll system mapped to the mouse wheel with configurable [sensitivity].
-/// - **Collision Culling**: During [Draw], only widgets intersecting the current viewport are rendered, saving draw calls.
-///
-/// ## Example
-///
-/// ```dart
-/// ListView sideMenu = ListView(
-///   sizing: HaySize.Fixed(200, 400),
-///   alignment: HayXAxisAlign.CENTER,
-///   padding: HayPadding.Horizontal(20.0),
-///   spacing: 10.0,
-///   children: [buttonHome, buttonSettings, buttonExit],
-/// );
-///
-/// // Mount calculates the total height and initial internal positions.
-/// sideMenu.Mount();
-/// ```
 class ListView extends Widget {
   HayXAxisAlign aligment;
   HayPadding padding;
@@ -1446,7 +1005,7 @@ class ListView extends Widget {
     _scroll = _scroll.clamp(0.0, math.max(0.0, _totalHeight - height));
 
     Drawing.WithScissorMode(
-      rect: this,
+      rect: rect,
       renderLogic: () {
         for (int index = 0; index < widgets.length; index++) {
           Widget widget = widgets[index];
@@ -1454,7 +1013,7 @@ class ListView extends Widget {
           widget.Set(y: y + (widget.height + spacing) * index);
           widget.y -= _scroll;
 
-          if (!Collision.CheckRecs(this, widget)) continue;
+          if (!Collision.CheckRecs(rect, widget.rect)) continue;
 
           widget.Draw();
         }
@@ -1473,22 +1032,6 @@ class ListView extends Widget {
   }
 }
 
-/// # Stack Widget
-///
-/// A layout container that overlaps its children in a back-to-front Z-order,
-/// allowing multiple widgets to occupy the same visual space.
-///
-/// ## Example: Multi-Scale Layers
-///
-/// ```dart
-/// Stack(
-///   sizing: .Grow(),
-///   children: [
-///     Canvas(scale: 0.5, child: GameWorld()),
-///     Canvas(scale: 1.0, child: GameHUD()),
-///   ],
-/// );
-/// ```
 class Stack extends Widget {
   List<Widget> widgets;
   Stack({super.sizing = const .Expand(), required List<Widget> children})
@@ -1520,10 +1063,6 @@ class Stack extends Widget {
   }
 }
 
-/// Positions a child widget within the available space using horizontal and
-/// vertical alignment settings.
-///
-/// Defaults to [HayXAxisAlign.LEFT] and [HayYAxisAlign.TOP].
 class Aling extends Widget {
   final Widget widget;
   final HayXAxisAlign hayXAxisAlign;
@@ -1581,96 +1120,10 @@ class Aling extends Widget {
   }
 }
 
-/// # Widget Builder
-///
-/// A functional factory pattern used to defer the creation of a [Widget]
-/// until it is explicitly needed by the [Router] or a parent container.
-///
-/// Allows the [Router] to store "recipes" for pages
-/// without needing to know the specific parameters or internal state of
-/// the widgets themselves.
-///
-/// It also ensures that widgets are only created when
-/// navigating to a URI, and can be recreated fresh every time a page is
-/// re-pushed.
-///
-/// ## Example: Defining a Route
-///
-/// ```dart
-/// // The builder is the anonymous function () => MyPage()
-/// Router.Init(() => MainMenu(), {
-///   "settings/": () => SettingsPage(showDebug: true),
-///   "game/": () => GameCanvas(),
-/// });
-/// ```
 typedef WidgetBuilder = Widget Function();
 
-/// # Widget Transition
-///
-/// Ccoordinate the Router visual
-/// switch between the current page and the next one.
-///
-/// ## Parameters
-///
-/// - **[Widget]**: The incoming destination widget ([_destWidget]) currently
-///   being transitioned into the active state.
-/// - **[double]**: The [elapsedTime] since the transition started, typically
-///   used to calculate interpolation (Lerp), opacity, or offset.
-///
-/// ## Returns
-///
-/// - **[bool]**: Must return `true` when the transition is **complete**.
-///   At this point, the [Router] will dispose of the old widget and
-///   officially promote the destination widget to [_activeWidget].
-///
-/// ## Example: Simple Fade-In
-///
-/// ```dart
-/// WidgetTransition fadeIn = (widget, time) {
-///   widget.opacity = Math.Min(time / 0.5, 1.0); // 500ms fade
-///   return time >= 0.5;
-/// };
-/// ```
 typedef WidgetTransition = bool Function(Widget, double);
 
-/// # Router Manager
-///
-/// A static orchestration engine responsible for managing the application's
-/// navigation stack, widget lifecycle, and page transitions.
-///
-/// ## Technical Overview
-///
-/// - **Stack Management**: Maintains a [history] of URIs to allow for sequential
-///   navigation and "Pop" operations without losing the navigation context.
-/// - **Lifecycle Control**: Strictly manages the [Mount] and [Dispose] cycles
-///   of pages. It ensures that when a new widget is instantiated via a
-///   [WidgetBuilder], the previous one is properly cleaned up to prevent memory leaks.
-/// - **Deferred Transition Logic**: Uses a "Destination Buffer" ([_destWidget])
-///   pattern. Instead of swapping pages instantly, it allows a [WidgetTransition]
-///   to coordinate how and when the old page is replaced by the new one.
-///
-/// ## Navigation Flow
-///
-/// 1. **Push**: Creates the new widget, mounts it, and moves it to the destination buffer.
-/// 2. **Transition**: During [DrawPage], both active and destination widgets
-///    are rendered. The transition function dictates the swap timing.
-/// 3. **Commit**: Once the transition returns `true`, the old widget is
-///    disposed of, and the destination becomes the new active widget.
-///
-/// ## Example: Global Navigation
-///
-/// ```dart
-/// // From anywhere in the app (e.g., a Button inside a deeply nested Canvas)
-/// Button(
-///   label: "Settings",
-///   onPressed: () => Router.PushPage("settings/"),
-/// );
-/// ```
-///
-/// ## Technical Warning
-///
-/// Since the `Router` manages global state, ensure [Release] is called
-/// when the engine shuts down to free GPU resources held by the active widgets.
 abstract class Router {
   static Widget? _activeWidget;
   static Widget? get activeWidget => _activeWidget;

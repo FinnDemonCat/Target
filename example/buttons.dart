@@ -25,7 +25,7 @@ class Button extends IInteractible {
     this.texture,
     this.stateful = true,
     NPatchConfig nPatchConfig = const .none(),
-    NPatchLayout nPatchLayout = .NPATCH_NINE_PATCH,
+    NPatchLayout nPatchLayout = .NINE_PATCH,
     Color? idleColor,
     Color? selectColor,
     Color? pressColor,
@@ -40,9 +40,9 @@ class Button extends IInteractible {
        _nPatchConfig = nPatchConfig,
        _nPatchLayout = nPatchLayout {
     _stateColors = [
-      idleColor ?? Color.GRAY,
-      selectColor ?? Color.LIGHTGRAY,
-      pressColor ?? Color.SKYBLUE,
+      idleColor ?? Color.GRAY(),
+      selectColor ?? Color.LIGHTGRAY(),
+      pressColor ?? Color.SKYBLUE(),
     ];
 
     if (texture == null) {
@@ -80,29 +80,27 @@ class Button extends IInteractible {
     if (texture case Texture buttonTexture) {
       rayCompute((arena) {
         var npatchInfo = NPatchInfo(
-          source: Rectangle(
+          Rectangle(
             0.0,
             stateful ? state.index * _heightSlice : 0.0,
             buttonTexture.width,
             _heightSlice,
-            arena,
           ),
-          left: _nPatchConfig.left,
-          top: _nPatchConfig.top,
-          right: _nPatchConfig.right,
-          bottom: _nPatchConfig.bottom,
-          layout: _nPatchLayout,
-          arena: arena,
+          _nPatchConfig.left,
+          _nPatchConfig.top,
+          _nPatchConfig.right,
+          _nPatchConfig.bottom,
+          _nPatchLayout,
         );
 
-        Texture.DrawNPatch(buttonTexture, npatchInfo, this);
+        Texture.DrawNPatch(buttonTexture, npatchInfo, rect);
       });
     } else {
       Shapes.DrawRectangleRounded(
-        this,
+        rect,
         _borderRadius,
         4,
-        color: _stateColors[state.index],
+        _stateColors[state.index],
       );
     }
 
@@ -205,10 +203,18 @@ class Slider extends IInteractible {
   @override
   void Mount() {
     if (sliderTexture == null) {
-      sliderRect.Set(x: 0, y: 0, width: 10.0, height: height);
+      sliderRect
+        ..x = 0
+        ..y = 0
+        ..width = 10.0
+        ..height = height;
     }
     if (barTexture == null) {
-      barRect.Set(x: 0, y: 0, width: width, height: height);
+      sliderRect
+        ..x = 0
+        ..y = 0
+        ..width = width
+        ..height = height;
     }
   }
 
@@ -221,11 +227,11 @@ class Slider extends IInteractible {
       }
 
       if (barTexture != null) {
-        var src = Rectangle(0, 0, barTexture!.width, barTexture!.height, arena);
-        Texture2D.DrawPro(barTexture!, src, barRect);
+        var src = Rectangle(0, 0, barTexture!.width, barTexture!.height);
+        Texture.DrawPro(barTexture!, src, barRect);
       } else {
-        barRect.Set(x: x, y: y);
-        Shapes.DrawRectanglePro(barRect, Vector2.Zero(), color: .DARKGRAY);
+        barRect..x = x.. y = y;
+        Shapes.DrawRectanglePro(barRect, color: .DARKGRAY());
       }
 
       if (sliderTexture != null) {
@@ -243,11 +249,10 @@ class Slider extends IInteractible {
         sliderRect.Set(x: x + ((width - sliderRect.width) * value), y: y);
         Shapes.DrawRectanglePro(
           sliderRect,
-          Vector2.Zero(),
           color: switch (state) {
-            .Idle => .GRAY,
-            .Selected => .LIGHTGRAY,
-            .Pressed => .SKYBLUE,
+            .Idle => .GRAY(),
+            .Selected => .LIGHTGRAY(),
+            .Pressed => .SKYBLUE(),
           },
         );
       }
@@ -258,7 +263,6 @@ class Slider extends IInteractible {
   void Free() {
     // barTexture?.Free();
     // sliderTexture?.Free();
-    sliderRect.Free();
     super.Free();
   }
 }
@@ -357,16 +361,16 @@ class Picture extends Widget {
   Picture({
     required this.texture,
     NPatchConfig nPatchConfig = const NPatchConfig.none(),
-    NPatchLayout nPatchLayout = NPatchLayout.NPATCH_NINE_PATCH,
+    NPatchLayout nPatchLayout = NPatchLayout.NINE_PATCH,
   }) : super(sizing: .Expand()) {
     _textureRect = Rectangle(0.0, 0.0, texture.width, texture.height);
     _nPatchInfo = NPatchInfo(
-      source: _textureRect,
-      left: nPatchConfig.left,
-      top: nPatchConfig.top,
-      right: nPatchConfig.right,
-      bottom: nPatchConfig.bottom,
-      layout: nPatchLayout,
+      _textureRect,
+      nPatchConfig.left,
+      nPatchConfig.top,
+      nPatchConfig.right,
+      nPatchConfig.bottom,
+      nPatchLayout,
     );
 
     _useNpatch = nPatchConfig.NoNPatch();
@@ -375,18 +379,12 @@ class Picture extends Widget {
   @override
   void Draw() {
     if (!_useNpatch) {
-      Texture.DrawNPatch(texture, _nPatchInfo, this);
+      Texture.DrawNPatch(texture, _nPatchInfo, rect);
     } else {
-      Texture.DrawPro(texture, _textureRect, this);
+      Texture.DrawPro(texture, _textureRect, rect);
     }
   }
 
   @override
   void Mount() {}
-
-  @override
-  void Free() {
-    _textureRect.Free();
-    super.Free();
-  }
 }

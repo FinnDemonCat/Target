@@ -10,13 +10,13 @@ final class NPatchInfo extends Struct {
 	@Int32() external int bottom;
 	@Int32() external int layout;
 
-	factory NPatchInfo(Rectangle source, int left, int top, int right, int bottom, int layout) {
+	factory NPatchInfo(Rectangle source, int left, int top, int right, int bottom, [NPatchLayout layout = .NINE_PATCH]) {
 		return Struct.create<NPatchInfo>()
 			..source = source
 			..left = left
 			..top = top
 			..right = right
 			..bottom = bottom
-			..layout = layout;
+			..layout = layout.index;
 	}
 }

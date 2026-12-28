@@ -9,10 +9,6 @@ typedef UnloadFontDataC    = Void Function(Pointer<GlyphInfo>, Int32);
 typedef UnloadFontDataDart = void Function(Pointer<GlyphInfo>, int);
 final unloadFontData = rlDyLib.lookupFunction<UnloadFontDataC, UnloadFontDataDart>('UnloadFontData');
 
-typedef GetGlyphInfoC    = GlyphInfo Function(Font, Int32);
-typedef GetGlyphInfoDart = GlyphInfo Function(Font, int);
-final getGlyphInfo = rlDyLib.lookupFunction<GetGlyphInfoC, GetGlyphInfoDart>('GetGlyphInfo');
-
 // ======================================== Contained Class ========================================
 
 /// GlyphInfo, font characters glyphs info

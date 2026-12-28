@@ -45,16 +45,6 @@ class GlyphInfo extends NativeWrapper<rlstructs.GlyphInfo> implements Finalizabl
     });
   }
 
-	// ===================================== Named Constructors ======================================
-
-	/// Get glyph font info data for a codepoint (unicode character), fallback to '?' if not found
-	factory GlyphInfo.GetInfo(rlstructs.Font font, int codepoint) {
-		rlstructs.GlyphInfo result = rlstructs.getGlyphInfo(font, codepoint);
-	
-		GlyphInfo glyphInfo = GlyphInfo._Recieve(result);
-		return glyphInfo;
-	}
-
 	// ========================================== Finalizer ==========================================
 
 	static final _finalizer = Finalizer<(Pointer<rlstructs.GlyphInfo>, int)>((glyphinfo) {

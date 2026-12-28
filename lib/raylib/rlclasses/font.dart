@@ -40,7 +40,7 @@ class Font extends NativeWrapper<rlstructs.Font> implements Finalizable {
 	// ===================================== Named Constructors ======================================
 
 	/// Get the default Font
-	factory Font.GetDefault() {
+	factory Font.Default() {
 		rlstructs.Font result = rlstructs.getFontDefault();
 	
 		Font font = Font._Recieve(result);
@@ -90,7 +90,7 @@ class Font extends NativeWrapper<rlstructs.Font> implements Finalizable {
 	bool IsFontValid() => rlstructs.isFontValid(ref);
 
 	/// Generate image font atlas using chars info
-	Image GenImageFontAtlas(GlyphInfo glyphs, List<rlstructs.Rectangle> glyphRecs, int fontSize, int padding, int packMethod) {
+	static Image GenImageFontAtlas(GlyphInfo glyphs, List<rlstructs.Rectangle> glyphRecs, int fontSize, int padding, int packMethod) {
     return using((arena) {
       final glyphRecsPtr = arena.allocate<rlstructs.Rectangle>(sizeOf<rlstructs.Rectangle>() * glyphRecs.length);
       for (int x = 0; x < glyphRecs.length; x++)
@@ -102,6 +102,57 @@ class Font extends NativeWrapper<rlstructs.Font> implements Finalizable {
 
 	/// Export font as code file, returns true on success
 	bool ExportFontAsCode(Pointer<Utf8> fileName) => rlstructs.exportFontAsCode(ref, fileName);
+
+  	/// Set vertical line spacing when drawing with line-breaks
+	void SetTextLineSpacing(int spacing) => rlstructs.setTextLineSpacing(spacing);
+
+	/// Measure string width for default font
+	static int MeasureText(String text, int fontSize) => using((arena) => rlstructs.measureText(text.toNativeUtf8(allocator: arena), fontSize));
+
+	/// Measure string size for Font
+	rlstructs.Vector2 MeasureTextEx(String text, num fontSize, num spacing) => using((arena) => rlstructs.measureTextEx(ref, text.toNativeUtf8(allocator: arena), fontSize.toDouble(), spacing.toDouble()));
+
+	/// Measure string size for an existing array of codepoints for Font
+	rlstructs.Vector2 MeasureTextCodepoints(List<int> codepoints, num fontSize, num spacing) {
+    return using((arena) {
+      final codepointsPtr = arena.allocate<Int32>(sizeOf<Int32>() * codepoints.length);
+      codepointsPtr.asTypedList(codepoints.length).setAll(0, codepoints);
+
+      return rlstructs.measureTextCodepoints(ref, codepointsPtr, codepoints.length, fontSize.toDouble(), spacing.toDouble());
+    });
+  }
+
+	/// Get glyph index position in font for a codepoint (unicode character), fallback to '?' if not found
+	int GetGlyphIndex(int codepoint) => rlstructs.getGlyphIndex(ref, codepoint);
+
+	/// Get glyph font info data for a codepoint (unicode character), fallback to '?' if not found
+	GlyphInfo GetGlyphInfo(int codepoint) {
+		rlstructs.GlyphInfo result = rlstructs.getGlyphInfo(ref, codepoint);
+	
+		GlyphInfo glyphInfo = GlyphInfo._Recieve(result);
+		return glyphInfo;
+	}
+
+	/// Get glyph rectangle in font atlas for a codepoint (unicode character), fallback to '?' if not found
+	rlstructs.Rectangle GetGlyphAtlasRec(int codepoint) => rlstructs.getGlyphAtlasRec(ref, codepoint);
+
+	/// Draw current FPS
+	void DrawFPS(int posX, int posY) => rlstructs.drawFPS(posX, posY);
+
+	/// Draw text (using default font)
+	void DrawText(String text, int posX, int posY, int fontSize, [rlstructs.Color? color]) => using((arena) => rlstructs.drawText(text.toNativeUtf8(allocator: arena), posX, posY, fontSize, color ?? rlstructs.Color.WHITE()));
+
+	/// Draw text using font and additional parameters
+	void DrawTextEx(String text, rlstructs.Vector2 position, num fontSize, num spacing, [rlstructs.Color? tint]) => using(((arena) => rlstructs.drawTextEx(ref, text.toNativeUtf8(allocator: arena), position, fontSize.toDouble(), spacing.toDouble(), rlstructs.Color.WHITE())));
+
+	/// Draw text using Font and pro parameters (rotation)
+	void DrawTextPro(String text, rlstructs.Vector2 position, rlstructs.Vector2 origin, num rotation, num fontSize, num spacing, [rlstructs.Color? tint]) => using(((arena) => rlstructs.drawTextPro(ref, text.toNativeUtf8(allocator: arena), position, origin, rotation.toDouble(), fontSize.toDouble(), spacing.toDouble(), rlstructs.Color.WHITE())));
+
+	/// Draw one character (codepoint)
+	void DrawTextCodepoint(int codepoint, rlstructs.Vector2 position, num fontSize, [rlstructs.Color? tint]) => rlstructs.drawTextCodepoint(ref, codepoint, position, fontSize.toDouble(), rlstructs.Color.WHITE());
+
+	/// Draw multiple characters (codepoint)
+	void DrawTextCodepoints(Pointer<Int32> codepoints, int codepointCount, rlstructs.Vector2 position, num fontSize, num spacing, [rlstructs.Color? tint]) => rlstructs.drawTextCodepoints(ref, codepoints, codepointCount, position, fontSize.toDouble(), spacing.toDouble(), rlstructs.Color.WHITE());
 
 	// ========================================== Finalizer ==========================================
 

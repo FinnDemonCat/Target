@@ -15,6 +15,9 @@ class RenderTexture extends NativeWrapper<rlstructs.RenderTexture> implements Fi
 	set texture(Texture value) => ref.texture = value.ref;
 	set depth(Texture value) => ref.depth = value.ref;
 
+  int get width => ref.texture.width;
+  int get height => ref.texture.height;
+
 	// ignore: unused_element_parameter, unused_element
 	RenderTexture._Encapsulate(super.pointer,{ super.IsOwner, super.length }): super.fromAddress() {
 		if (IsOwner)
@@ -28,7 +31,7 @@ class RenderTexture extends NativeWrapper<rlstructs.RenderTexture> implements Fi
 	}
 
 	/// Load texture for rendering (framebuffer)
-	factory RenderTexture.LoadRenderTexture(int width, int height) {
+	factory RenderTexture(int width, int height) {
 		rlstructs.RenderTexture2D result = rlstructs.loadRenderTexture(width, height);
 	
 		RenderTexture2D renderTexture2D = RenderTexture2D._Recieve(result);
@@ -38,7 +41,7 @@ class RenderTexture extends NativeWrapper<rlstructs.RenderTexture> implements Fi
 	// ===================================== Named Constructors ======================================
 
 	/// Load texture for rendering (framebuffer), with specific format
-	factory RenderTexture.LoadRenderTextureEx(int width, int height, int format) {
+	factory RenderTexture.LoadEx(int width, int height, int format) {
 		rlstructs.RenderTexture2D result = rlstructs.loadRenderTextureEx(width, height, format);
 	
 		RenderTexture2D renderTexture2D = RenderTexture2D._Recieve(result);

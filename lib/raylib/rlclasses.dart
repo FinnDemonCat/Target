@@ -23,6 +23,11 @@ part 'rlclasses/wave.dart';
 part 'rlclasses/audiostream.dart';
 part 'rlclasses/sound.dart';
 part 'rlclasses/music.dart';
+part 'rlclasses/text.dart';
+
+abstract interface class Disposeable {
+  void Free();
+}
 
 // ─── StructList ────────────────────────────────────────────────────────────
 
@@ -653,19 +658,19 @@ abstract class Window {
   static void DisableEventWaiting() => disableEventWaiting();
 
 	/// Set target FPS (maximum)
-	void SetTargetFPS(int fps) => setTargetFPS(fps);
+	static void SetTargetFPS(int fps) => setTargetFPS(fps);
 
 	/// Get time in seconds for last frame drawn (delta time)
-	num GetFrameTime() => getFrameTime();
+	static num GetFrameTime() => getFrameTime();
 
 	/// Get elapsed time in seconds since InitWindow()
-	double GetTime() => getTime();
+	static double GetTime() => getTime();
 
 	/// Get current FPS
-	int GetFPS() => getFPS();
+	static int GetFPS() => getFPS();
 
 	/// Open URL with default system browser (if available)
-	void OpenURL(String url) => using(((arena) => openURL(url.toNativeUtf8(allocator: arena))));
+	static void OpenURL(String url) => using(((arena) => openURL(url.toNativeUtf8(allocator: arena))));
 }
 
 // dart format off
@@ -689,9 +694,9 @@ typedef DisableCursorC    = Void Function();
 typedef DisableCursorDart = void Function();
 final disableCursor = rlDyLib.lookupFunction<DisableCursorC, DisableCursorDart>('DisableCursor');
 
-typedef IsCursorOnScreenC    = Bool Function();
-typedef IsCursorOnScreenDart = bool Function();
-final isCursorOnScreen = rlDyLib.lookupFunction<IsCursorOnScreenC, IsCursorOnScreenDart>('IsCursorOnScreen');
+typedef SetMouseCursorC    = Void Function(Int32);
+typedef SetMouseCursorDart = void Function(int);
+final setMouseCursor = rlDyLib.lookupFunction<SetMouseCursorC, SetMouseCursorDart>('SetMouseCursor');
 
 /// Cursor-related functions
 abstract class Cursor {
@@ -710,8 +715,8 @@ abstract class Cursor {
 	/// Disable cursor (lock cursor)
 	static void Disable() => disableCursor();
 
-	/// Check if cursor is on the screen
-	static bool IsOnScreen() => isCursorOnScreen();
+	/// Set mouse cursor
+	static void Set(MouseCursor cursor) => setMouseCursor(cursor.index);
 }
 
 typedef ClearBackgroundC    = Void Function(rlstructs.Color);
@@ -1191,9 +1196,9 @@ typedef GetMouseWheelMoveVC    = rlstructs.Vector2 Function();
 typedef GetMouseWheelMoveVDart = rlstructs.Vector2 Function();
 final getMouseWheelMoveV = rlDyLib.lookupFunction<GetMouseWheelMoveVC, GetMouseWheelMoveVDart>('GetMouseWheelMoveV');
 
-typedef SetMouseCursorC    = Void Function(Int32);
-typedef SetMouseCursorDart = void Function(int);
-final setMouseCursor = rlDyLib.lookupFunction<SetMouseCursorC, SetMouseCursorDart>('SetMouseCursor');
+typedef IsCursorOnScreenC    = Bool Function();
+typedef IsCursorOnScreenDart = bool Function();
+final isCursorOnScreen = rlDyLib.lookupFunction<IsCursorOnScreenC, IsCursorOnScreenDart>('IsCursorOnScreen');
 
 /// Input-related functions: mouse
 abstract class Mouse {
@@ -1236,8 +1241,8 @@ abstract class Mouse {
 	/// Get mouse wheel movement for both X and Y
 	static rlstructs.Vector2 GetWheelMoveV() => getMouseWheelMoveV();
 
-	/// Set mouse cursor
-	static void SetCursor(int cursor) => setMouseCursor(cursor);
+	/// Check if cursor is on the screen
+	static bool IsOnScreen() => isCursorOnScreen();
 }
 
 typedef GetTouchXC    = Int32 Function();
@@ -1553,8 +1558,10 @@ abstract class Shapes {
       drawPixel(posX, posY, color ?? rlstructs.Color.WHITE());
 
   /// Draw a pixel using geometry (Vector version) [Can be slow, use with care]
-  static void DrawPixelV(rlstructs.Vector2 position, [rlstructs.Color? color]) =>
-      drawPixelV(position, color ?? rlstructs.Color.WHITE());
+  static void DrawPixelV(
+    rlstructs.Vector2 position, [
+    rlstructs.Color? color,
+  ]) => drawPixelV(position, color ?? rlstructs.Color.WHITE());
 
   /// Draw a line
   static void DrawLine(
@@ -1587,7 +1594,10 @@ abstract class Shapes {
   ]) => drawLineEx(startPos, endPos, thick, color ?? rlstructs.Color.WHITE());
 
   /// Draw lines sequence (using gl lines)
-  static void DrawLineStrip(List<rlstructs.Vector2> points, [rlstructs.Color? color]) {
+  static void DrawLineStrip(
+    List<rlstructs.Vector2> points, [
+    rlstructs.Color? color,
+  ]) {
     using((Arena arena) {
       final pointsPtr = arena.allocate<rlstructs.Vector2>(
         sizeOf<rlstructs.Vector2>() * points.length,
@@ -1665,9 +1675,10 @@ abstract class Shapes {
     rlstructs.Color? color,
   ]) {
     using((Arena arena) {
-      final cpoints = arena.allocate<rlstructs.Vector2>(sizeOf<rlstructs.Vector2>() * points.length);
-      for (int x = 0; x < points.length; x++)
-        cpoints[x] = points[x];
+      final cpoints = arena.allocate<rlstructs.Vector2>(
+        sizeOf<rlstructs.Vector2>() * points.length,
+      );
+      for (int x = 0; x < points.length; x++) cpoints[x] = points[x];
 
       drawTriangleFan(cpoints, points.length, color ?? rlstructs.Color.WHITE());
     });
@@ -1680,11 +1691,16 @@ abstract class Shapes {
     rlstructs.Color? color,
   ]) {
     using((Arena arena) {
-      final cpoints = arena.allocate<rlstructs.Vector2>(sizeOf<rlstructs.Vector2>() * points.length);
-      for (int x = 0; x < points.length; x++)
-        cpoints[x] = points[x];
+      final cpoints = arena.allocate<rlstructs.Vector2>(
+        sizeOf<rlstructs.Vector2>() * points.length,
+      );
+      for (int x = 0; x < points.length; x++) cpoints[x] = points[x];
 
-      drawTriangleStrip(cpoints, points.length, color ?? rlstructs.Color.WHITE());
+      drawTriangleStrip(
+        cpoints,
+        points.length,
+        color ?? rlstructs.Color.WHITE(),
+      );
     });
   }
 
@@ -1711,17 +1727,23 @@ abstract class Shapes {
   ]) => drawRectangleV(position, size, color ?? rlstructs.Color.WHITE());
 
   /// Draw a color-filled rectangle
-  static void DrawRectangleRec(rlstructs.Rectangle rec, [rlstructs.Color? color]) =>
-      drawRectangleRec(rec, color ?? rlstructs.Color.WHITE());
+  static void DrawRectangleRec(
+    rlstructs.Rectangle rec, [
+    rlstructs.Color? color,
+  ]) => drawRectangleRec(rec, color ?? rlstructs.Color.WHITE());
 
   /// Draw a color-filled rectangle with pro parameters
   static void DrawRectanglePro(
-    rlstructs.Rectangle rec,
-    rlstructs.Vector2 origin,
-    double rotation, [
+    rlstructs.Rectangle rec, {
+    rlstructs.Vector2? origin,
+    double? rotation,
     rlstructs.Color? color,
-  ]) =>
-      drawRectanglePro(rec, origin, rotation, color ?? rlstructs.Color.WHITE());
+  }) => drawRectanglePro(
+    rec,
+    origin ?? rlstructs.Vector2.Zero(),
+    rotation ?? 0.0,
+    color ?? rlstructs.Color.WHITE(),
+  );
 
   /// Draw a vertical-gradient-filled rectangle
   static void DrawRectangleGradientV(
