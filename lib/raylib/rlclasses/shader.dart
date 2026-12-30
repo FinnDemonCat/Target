@@ -26,7 +26,7 @@ class Shader extends NativeWrapper<rlstructs.Shader> implements Finalizable {
   // dart format on
 
   /// Load shader from files and bind default locations
-  factory Shader.LoadShader(String? vsFileName, String? fsFileName) {
+  factory Shader(String? vsFileName, String? fsFileName) {
     return using((arena) {
       Pointer<Utf8> cvsFileName = (vsFileName != null)
           ? vsFileName.toNativeUtf8()

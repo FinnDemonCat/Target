@@ -30,11 +30,11 @@ Haybale is a simple UI package built on top of the `Raylib` bindings package, in
 The Widget class defines two cycles/methods by default:
 
 - **Mount:** called on parameter change and propagates to its children
-- **DrawWidget:** calls Raylib draw functions on the current and the children
+- **Draw:** calls Raylib draw functions on the current and the children
   
 The Mount method is equivalent to a fixed update loop. It is to be called on window resize, widget resize, or any logic procedure.
 
-The DrawWidget method contains the functions to draw that widget to the screen, proceeding with drawing the children in the hierarchy.
+The Draw method contains the functions to draw that widget to the screen, proceeding with drawing the children in the hierarchy.
 
 ```dart
 // DEV NOTE: Its recomended to write these procedures outside of the main loop

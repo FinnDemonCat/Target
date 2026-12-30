@@ -551,7 +551,7 @@ class TextBox extends Widget {
 
           int length = _lineInfo[index].cutIndex - start;
 
-          font.DrawTextCodepoints(text.pointer, length, textPos, fontSize, lineSpacing);
+          Text.DrawTextCodepoints(font, text.pointer, length, textPos, fontSize, lineSpacing);
         }
       },
     );

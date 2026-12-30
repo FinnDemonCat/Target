@@ -11,3 +11,4 @@ dependencies:
 dev_dependencies:
   ffigen: ^20.1.1
   lints: ^6.1.0
+repository: https://github.com/FinnDemonCat/Target/tree/main

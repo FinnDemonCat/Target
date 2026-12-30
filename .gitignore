@@ -1,11 +1,11 @@
 /assets
-src/Stress Test Log.txt
-pubspec.lock
+/src
+**/libraylib*
+/.github
 /build
 /.dart_tool
+pubspec.lock
 .dart_tool/package_config.json
 .dart_tool/package_graph.json
 pubspec.lock
-/.github
-NeededChanges.md
-/src
+/ffigen
