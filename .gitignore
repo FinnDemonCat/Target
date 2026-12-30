@@ -9,3 +9,4 @@ pubspec.lock
 .dart_tool/package_graph.json
 pubspec.lock
 /ffigen
+config.yaml
