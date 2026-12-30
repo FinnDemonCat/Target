@@ -8,16 +8,16 @@ abstract class Text {
 	static void DrawText(String text, int posX, int posY, int fontSize, [rlstructs.Color? color]) => using((arena) => rlstructs.drawText(text.toNativeUtf8(allocator: arena), posX, posY, fontSize, color ?? rlstructs.Color.WHITE()));
 
 	/// Draw text using font and additional parameters
-	static void DrawTextEx(Font font, String text, rlstructs.Vector2 position, num fontSize, num spacing, [rlstructs.Color? tint]) => using(((arena) => rlstructs.drawTextEx(font.ref, text.toNativeUtf8(allocator: arena), position, fontSize.toDouble(), spacing.toDouble(), rlstructs.Color.WHITE())));
+	static void DrawTextEx(Font font, String text, rlstructs.Vector2 position, num fontSize, num spacing, [rlstructs.Color? tint]) => using(((arena) => rlstructs.drawTextEx(font.ref, text.toNativeUtf8(allocator: arena), position, fontSize.toDouble(), spacing.toDouble(), tint ?? rlstructs.Color.WHITE())));
 
 	/// Draw text using Font and pro parameters (rotation)
-	static void DrawTextPro(Font font, String text, rlstructs.Vector2 position, rlstructs.Vector2 origin, num rotation, num fontSize, num spacing, [rlstructs.Color? tint]) => using(((arena) => rlstructs.drawTextPro(font.ref, text.toNativeUtf8(allocator: arena), position, origin, rotation.toDouble(), fontSize.toDouble(), spacing.toDouble(), rlstructs.Color.WHITE())));
+	static void DrawTextPro(Font font, String text, rlstructs.Vector2 position, rlstructs.Vector2 origin, num rotation, num fontSize, num spacing, [rlstructs.Color? tint]) => using(((arena) => rlstructs.drawTextPro(font.ref, text.toNativeUtf8(allocator: arena), position, origin, rotation.toDouble(), fontSize.toDouble(), spacing.toDouble(), tint ?? rlstructs.Color.WHITE())));
 
 	/// Draw one character (codepoint)
-	static void DrawTextCodepoint(Font font, int codepoint, rlstructs.Vector2 position, num fontSize, [rlstructs.Color? tint]) => rlstructs.drawTextCodepoint(font.ref, codepoint, position, fontSize.toDouble(), rlstructs.Color.WHITE());
+	static void DrawTextCodepoint(Font font, int codepoint, rlstructs.Vector2 position, num fontSize, [rlstructs.Color? tint]) => rlstructs.drawTextCodepoint(font.ref, codepoint, position, fontSize.toDouble(), tint ?? rlstructs.Color.WHITE());
 
 	/// Draw multiple characters (codepoint)
-	static void DrawTextCodepoints(Font font, Pointer<Int32> codepoints, int codepointCount, rlstructs.Vector2 position, num fontSize, num spacing, [rlstructs.Color? tint]) => rlstructs.drawTextCodepoints(font.ref, codepoints, codepointCount, position, fontSize.toDouble(), spacing.toDouble(), rlstructs.Color.WHITE());
+	static void DrawTextCodepoints(Font font, Pointer<Int32> codepoints, int codepointCount, rlstructs.Vector2 position, num fontSize, num spacing, [rlstructs.Color? tint]) => rlstructs.drawTextCodepoints(font.ref, codepoints, codepointCount, position, fontSize.toDouble(), spacing.toDouble(), tint ?? rlstructs.Color.WHITE());
 
 }
 
@@ -51,8 +51,8 @@ class TextCodepoint implements Disposeable {
     }
 
     _pointer.asTypedList(value.runes.length).setAll(0, value.runes);
-    _pointer[_length] = 0;
     _length = value.runes.length;
+    _pointer[_length] = 0;
   }
 
   TextCodepoint([int capacity = 1024]) :

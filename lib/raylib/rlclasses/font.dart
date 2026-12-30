@@ -28,7 +28,7 @@ class Font extends NativeWrapper<rlstructs.Font> implements Finalizable {
 	}
 
 	/// Load font from file into GPU memory (VRAM)
-	factory Font.LoadFont(String fileName) {
+	factory Font(String fileName) {
     return using(((arena) {
       rlstructs.Font result = rlstructs.loadFont(fileName.toNativeUtf8(allocator: arena));
     
